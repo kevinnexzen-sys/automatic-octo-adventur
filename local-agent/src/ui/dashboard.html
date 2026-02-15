@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Employee Agent Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .card h3 {
+            color: #4a5568;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-active {
+            background: #48bb78;
+            animation: pulse 2s infinite;
+        }
+
+        .status-inactive {
+            background: #e53e3e;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .metric:last-child {
+            border-bottom: none;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-primary {
+            background: #4299e1;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3182ce;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .btn-danger {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c53030;
+        }
+
+        .log-container {
+            background: #1a202c;
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 2px 0;
+        }
+
+        .log-info { color: #63b3ed; }
+        .log-warn { color: #f6e05e; }
+        .log-error { color: #fc8181; }
+
+        .task-item {
+            background: #f7fafc;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-left: 4px solid #4299e1;
+        }
+
+        .task-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .task-meta {
+            font-size: 12px;
+            color: #718096;
+        }
+
+        .communication-status {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+        }
+
+        .comm-channel {
+            text-align: center;
+            padding: 10px;
+            background: #f7fafc;
+            border-radius: 6px;
+        }
+
+        .comm-icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            opacity: 0.8;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Digital Employee Agent</h1>
+            <p>Autonomous AI Assistant Dashboard</p>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Agent Status Card -->
+            <div class="card">
+                <h3>
+                    <span class="status-indicator" id="agent-status-indicator"></span>
+                    Agent Status
+                </h3>
+                <div class="metric">
+                    <span>Status</span>
+                    <span class="metric-value" id="agent-status">Initializing...</span>
+                </div>
+                <div class="metric">
+                    <span>Uptime</span>
+                    <span class="metric-value" id="agent-uptime">--</span>
+                </div>
+                <div class="metric">
+                    <span>Tasks Completed</span>
+                    <span class="metric-value" id="tasks-completed">0</span>
+                </div>
+                <div class="metric">
+                    <span>Last Activity</span>
+                    <span class="metric-value" id="last-activity">--</span>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-primary" id="start-agent">Start Agent</button>
+                    <button class="btn btn-danger" id="stop-agent">Stop Agent</button>
+                </div>
+            </div>
+
+            <!-- Communication Channels Card -->
+            <div class="card">
+                <h3>📱 Communication Channels</h3>
+                <div class="communication-status">
+                    <div class="comm-channel">
+                        <div class="comm-icon">💬</div>
+                        <div>WhatsApp</div>
+                        <div class="status-indicator" id="whatsapp-status"></div>
+                    </div>
+                    <div class="comm-channel">
+                        <div class="comm-icon">✈️</div>
+                        <div>Telegram</div>
+                        <div class="status-indicator" id="telegram-status"></div>
+                    </div>
+                    <div class="comm-channel">
+                        <div class="comm-icon">📞</div>
+                        <div>Voice</div>
+                        <div class="status-indicator" id="voice-status"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task Queue Card -->
+            <div class="card">
+                <h3>📋 Task Queue</h3>
+                <div class="metric">
+                    <span>Pending Tasks</span>
+                    <span class="metric-value" id="pending-tasks">0</span>
+                </div>
+                <div class="metric">
+                    <span>Active Tasks</span>
+                    <span class="metric-value" id="active-tasks">0</span>
+                </div>
+                <div class="metric">
+                    <span>Failed Tasks</span>
+                    <span class="metric-value" id="failed-tasks">0</span>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-secondary" id="view-tasks">View All Tasks</button>
+                </div>
+            </div>
+
+            <!-- Memory Stats Card -->
+            <div class="card">
+                <h3>🧠 Memory System</h3>
+                <div class="metric">
+                    <span>Total Memories</span>
+                    <span class="metric-value" id="total-memories">0</span>
+                </div>
+                <div class="metric">
+                    <span>Conversations</span>
+                    <span class="metric-value" id="conversation-memories">0</span>
+                </div>
+                <div class="metric">
+                    <span>Skills</span>
+                    <span class="metric-value" id="skill-memories">0</span>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-secondary" id="view-memories">View Memories</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Tasks Section -->
+        <div class="card">
+            <h3>📝 Recent Tasks</h3>
+            <div id="recent-tasks">
+                <div class="task-item">
+                    <div class="task-title">No recent tasks</div>
+                    <div class="task-meta">Agent is ready to receive tasks</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Log Section -->
+        <div class="card">
+            <h3>📊 Activity Log</h3>
+            <div class="log-container" id="activity-log">
+                <div class="log-entry log-info">[INFO] Digital Employee Agent Dashboard loaded</div>
+                <div class="log-entry log-info">[INFO] Waiting for agent connection...</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Digital Employee Agent v1.0.0 | Autonomous AI Assistant</p>
+        </div>
+    </div>
+
+    <script>
+        // Dashboard JavaScript
+        class AgentDashboard {
+            constructor() {
+                this.isConnected = false;
+                this.setupEventListeners();
+                this.startStatusUpdates();
+            }
+
+            setupEventListeners() {
+                document.getElementById('start-agent').addEventListener('click', () => {
+                    this.startAgent();
+                });
+
+                document.getElementById('stop-agent').addEventListener('click', () => {
+                    this.stopAgent();
+                });
+
+                document.getElementById('view-tasks').addEventListener('click', () => {
+                    this.viewTasks();
+                });
+
+                document.getElementById('view-memories').addEventListener('click', () => {
+                    this.viewMemories();
+                });
+            }
+
+            async startAgent() {
+                try {
+                    const result = await window.electronAPI.invoke('agent-start');
+                    if (result) {
+                        this.addLogEntry('Agent started successfully', 'info');
+                        this.updateAgentStatus('Active', true);
+                    }
+                } catch (error) {
+                    this.addLogEntry(`Failed to start agent: ${error.message}`, 'error');
+                }
+            }
+
+            async stopAgent() {
+                try {
+                    const result = await window.electronAPI.invoke('agent-stop');
+                    if (result) {
+                        this.addLogEntry('Agent stopped successfully', 'info');
+                        this.updateAgentStatus('Inactive', false);
+                    }
+                } catch (error) {
+                    this.addLogEntry(`Failed to stop agent: ${error.message}`, 'error');
+                }
+            }
+
+            async viewTasks() {
+                try {
+                    const tasks = await window.electronAPI.invoke('get-tasks');
+                    this.displayTasks(tasks);
+                } catch (error) {
+                    this.addLogEntry(`Failed to load tasks: ${error.message}`, 'error');
+                }
+            }
+
+            async viewMemories() {
+                try {
+                    const memories = await window.electronAPI.invoke('get-memory');
+                    this.displayMemories(memories);
+                } catch (error) {
+                    this.addLogEntry(`Failed to load memories: ${error.message}`, 'error');
+                }
+            }
+
+            updateAgentStatus(status, isActive) {
+                document.getElementById('agent-status').textContent = status;
+                const indicator = document.getElementById('agent-status-indicator');
+                indicator.className = `status-indicator ${isActive ? 'status-active' : 'status-inactive'}`;
+            }
+
+            displayTasks(tasks) {
+                const container = document.getElementById('recent-tasks');
+                container.innerHTML = '';
+
+                if (tasks.length === 0) {
+                    container.innerHTML = '<div class="task-item"><div class="task-title">No tasks found</div></div>';
+                    return;
+                }
+
+                tasks.slice(0, 5).forEach(task => {
+                    const taskElement = document.createElement('div');
+                    taskElement.className = 'task-item';
+                    taskElement.innerHTML = `
+                        <div class="task-title">${task.title}</div>
+                        <div class="task-meta">
+                            Status: ${task.status} | 
+                            Type: ${task.type} | 
+                            Created: ${new Date(task.createdAt).toLocaleString()}
+                        </div>
+                    `;
+                    container.appendChild(taskElement);
+                });
+            }
+
+            addLogEntry(message, type = 'info') {
+                const logContainer = document.getElementById('activity-log');
+                const timestamp = new Date().toLocaleTimeString();
+                const logEntry = document.createElement('div');
+                logEntry.className = `log-entry log-${type}`;
+                logEntry.textContent = `[${timestamp}] [${type.toUpperCase()}] ${message}`;
+                
+                logContainer.insertBefore(logEntry, logContainer.firstChild);
+                
+                // Keep only last 50 log entries
+                while (logContainer.children.length > 50) {
+                    logContainer.removeChild(logContainer.lastChild);
+                }
+            }
+
+            async updateDashboard() {
+                try {
+                    // Update agent status
+                    const status = await window.electronAPI.invoke('agent-status');
+                    if (status) {
+                        this.updateAgentStatus(status.isRunning ? 'Active' : 'Inactive', status.isRunning);
+                        document.getElementById('agent-uptime').textContent = this.formatUptime(status.uptime);
+                        document.getElementById('tasks-completed').textContent = status.tasksCompleted || 0;
+                        document.getElementById('last-activity').textContent = 
+                            status.lastActivity ? new Date(status.lastActivity).toLocaleString() : '--';
+                    }
+
+                    // Update task counts (mock data for now)
+                    document.getElementById('pending-tasks').textContent = Math.floor(Math.random() * 5);
+                    document.getElementById('active-tasks').textContent = Math.floor(Math.random() * 3);
+                    document.getElementById('failed-tasks').textContent = Math.floor(Math.random() * 2);
+
+                    // Update memory stats (mock data for now)
+                    document.getElementById('total-memories').textContent = Math.floor(Math.random() * 100) + 50;
+                    document.getElementById('conversation-memories').textContent = Math.floor(Math.random() * 20) + 10;
+                    document.getElementById('skill-memories').textContent = Math.floor(Math.random() * 10) + 5;
+
+                } catch (error) {
+                    console.error('Failed to update dashboard:', error);
+                }
+            }
+
+            formatUptime(uptime) {
+                if (!uptime) return '--';
+                
+                const seconds = Math.floor(uptime / 1000);
+                const minutes = Math.floor(seconds / 60);
+                const hours = Math.floor(minutes / 60);
+                const days = Math.floor(hours / 24);
+
+                if (days > 0) return `${days}d ${hours % 24}h`;
+                if (hours > 0) return `${hours}h ${minutes % 60}m`;
+                if (minutes > 0) return `${minutes}m ${seconds % 60}s`;
+                return `${seconds}s`;
+            }
+
+            startStatusUpdates() {
+                // Update dashboard every 5 seconds
+                setInterval(() => {
+                    this.updateDashboard();
+                }, 5000);
+
+                // Initial update
+                this.updateDashboard();
+            }
+        }
+
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new AgentDashboard();
+        });
+
+        // Mock Electron API for development
+        if (!window.electronAPI) {
+            window.electronAPI = {
+                invoke: async (channel, ...args) => {
+                    console.log(`Mock API call: ${channel}`, args);
+                    
+                    switch (channel) {
+                        case 'agent-status':
+                            return {
+                                isRunning: Math.random() > 0.5,
+                                uptime: Date.now() - (Math.random() * 3600000),
+                                tasksCompleted: Math.floor(Math.random() * 50),
+                                lastActivity: new Date()
+                            };
+                        case 'get-tasks':
+                            return [
+                                {
+                                    id: '1',
+                                    title: 'Process WhatsApp message',
+                                    status: 'completed',
+                                    type: 'communication',
+                                    createdAt: new Date()
+                                },
+                                {
+                                    id: '2',
+                                    title: 'Create work order from email',
+                                    status: 'processing',
+                                    type: 'work-order',
+                                    createdAt: new Date()
+                                }
+                            ];
+                        default:
+                            return true;
+                    }
+                }
+            };
+        }
+    </script>
+</body>
+</html>
+
